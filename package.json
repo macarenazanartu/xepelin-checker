@@ -1,0 +1,6 @@
+{
+  "name": "xepelin-experience-checker",
+  "version": "1.0.0",
+  "description": "Xepelin Experience Principles Checker",
+  "engines": { "node": "18.x" }
+}

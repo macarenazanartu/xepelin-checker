@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xepelin — Experience Principles Checker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #eeeee9;
+      --text: #1a1a18;
+      --text2: #6b6b66;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --radius: 10px;
+      --radius-lg: 14px;
+      --success-bg: #eaf3de; --success-text: #3b6d11;
+      --warning-bg: #faeeda; --warning-text: #854f0b;
+      --danger-bg:  #fcebeb; --danger-text:  #a32d2d;
+      --info-bg:    #e6f1fb; --info-text:    #185fa5;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .page { max-width: 700px; margin: 0 auto; }
+
+    header { margin-bottom: 2rem; }
+    header h1 { font-size: 22px; font-weight: 500; }
+    header p { font-size: 14px; color: var(--text2); margin-top: 5px; }
+
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .full { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--text2); }
+
+    input[type="text"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus { border-color: #888; }
+    textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius);
+      padding: 11px 26px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.82; }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Results */
+    #results { margin-top: 2rem; }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 1rem;
+    }
+
+    .score-ring {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: 2.5px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .summary-box {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+
+    .p-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .p-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .p-icon { font-size: 17px; color: var(--text2); flex-shrink: 0; }
+
+    .p-title {
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 11px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-ok      { background: var(--success-bg); color: var(--success-text); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-risk    { background: var(--danger-bg);  color: var(--danger-text); }
+
+    .p-finding {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 20px;
+      line-height: 1.5;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tag-warn { background: var(--warning-bg); color: var(--warning-text); }
+    .tag-tip  { background: var(--info-bg);    color: var(--info-text); }
+
+    .divider { border: none; border-top: 0.5px solid var(--border); margin: 10px 0; }
+
+    .error-box {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 13px;
+      margin-top: 1rem;
+    }
+
+    .loading-msg {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text2);
+      padding: 1.5rem 0;
+    }
+    .loading-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 520px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Experience Principles Checker</h1>
+    <p>Evalúa cualquier proyecto contra los 8 principios de experiencia de Xepelin.</p>
+  </header>
+
+  <div class="card">
+    <div class="grid2">
+      <div class="field">
+        <label>Nombre del proyecto o funcionalidad</label>
+        <input type="text" id="proj-name" placeholder="Ej. Flujo de cobranza por WhatsApp" />
+      </div>
+      <div class="field">
+        <label>Equipo</label>
+        <select id="team">
+          <option value="">Seleccionar equipo</option>
+          <option>Sales / SDR</option>
+          <option>Account Executives</option>
+          <option>KAMs / Recurrencia</option>
+          <option>CX / Soporte</option>
+          <option>Cobranza</option>
+          <option>Producto / Ingeniería</option>
+          <option>Operaciones</option>
+          <option>Marketing</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Canal(es) involucrado(s)</label>
+        <select id="channel">
+          <option value="">Seleccionar canal</option>
+          <option>WhatsApp</option>
+          <option>Plataforma (app/web)</option>
+          <option>Email</option>
+          <option>Teléfono</option>
+          <option>Múltiples canales</option>
+          <option>Proceso interno</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Etapa</label>
+        <select id="stage">
+          <option value="">Seleccionar etapa</option>
+          <option>Ideación / Descubrimiento</option>
+          <option>Diseño / Prototipo</option>
+          <option>Desarrollo</option>
+          <option>Lanzado / En producción</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Describe qué estás construyendo o cambiando</label>
+        <textarea id="description" placeholder="Describe el proyecto, el problema que resuelve, los pasos que sigue el cliente, y cualquier dolor o restricción conocida..."></textarea>
+      </div>
+    </div>
+    <button class="btn" id="analyze-btn" onclick="analyzeProject()">
+      <i class="fa-solid fa-sparkles"></i> Analizar contra principios
+    </button>
+  </div>
+
+  <div id="results"></div>
+
+</div>
+
+<script>
+const PRINCIPLES = [
+  { id:1, name:"Una marca, una experiencia",                    icon:"fa-solid fa-store" },
+  { id:2, name:"Handoff impecable",                            icon:"fa-solid fa-arrows-rotate" },
+  { id:3, name:"Velocidad es una funcionalidad",               icon:"fa-solid fa-bolt" },
+  { id:4, name:"Nunca traspasar la responsabilidad al cliente", icon:"fa-solid fa-user-shield" },
+  { id:5, name:"La transparencia genera confianza",            icon:"fa-solid fa-eye" },
+  { id:6, name:"Easy in, easy out",                            icon:"fa-solid fa-door-open" },
+  { id:7, name:"Anticipar antes de que pregunten",             icon:"fa-solid fa-brain" },
+  { id:8, name:"Resolver en el primer contacto",               icon:"fa-solid fa-comment-check" }
+];
+
+const SYSTEM_PROMPT = `Eres un evaluador de Principios de Experiencia para Xepelin, una fintech B2B que sirve a PYMEs en Chile y México.
+
+Los 8 Principios de Experiencia de Xepelin son:
+1. Una marca, una experiencia — Todos los canales (WhatsApp, teléfono, plataforma, correo) deben reflejar la misma narrativa, tono y comportamiento. Un cliente no debería adivinar cómo interactuar según el canal.
+2. Handoff impecable — Frases prohibidas: "No sé" o "No es mi área". Si no podemos resolverlo, nos encargamos del traspaso y garantizamos continuidad, claridad y cierre.
+3. Velocidad es una funcionalidad — La velocidad es una funcionalidad. Cada demora es un punto de fricción.
+4. Nunca traspasar la responsabilidad al cliente — Si una tarea es repetitiva, compleja u operativa, nuestro trabajo es simplificarla, automatizarla o quitársela al cliente. La complejidad interna se queda adentro.
+5. La transparencia genera confianza — Siempre mostramos: (a) qué está pasando, (b) por qué importa, (c) cuál es el siguiente paso. Sin misterio, sin tecnicismos, sin sorpresas.
+6. Easy in, easy out — Todo proceso debe ser fácil de iniciar y de finalizar. Sin ataduras, sin fricción innecesaria, sin pasos ocultos.
+7. Anticipar antes de que pregunten — Predecimos las próximas tareas, riesgos, documentos y acciones. Mostramos a los clientes lo que viene antes de que tengan que pensarlo.
+8. Resolver en el primer contacto — Cuando sea posible, resuelve todo el problema en el canal donde comenzó, sin obligar al usuario a navegar por nuestro organigrama.
+
+Evalúa el proyecto descrito contra cada principio. Responde ÚNICAMENTE con JSON válido, sin preámbulo ni markdown fences.
+
+Formato exacto:
+{
+  "summary": "2 oraciones de evaluación general en español",
+  "overall": 72,
+  "principles": [
+    {
+      "id": 1,
+      "score": 80,
+      "finding": "Una oración sobre cómo el proyecto cumple este principio.",
+      "warnings": ["Advertencia 1"],
+      "tips": ["Tip accionable 1"]
+    }
+  ]
+}
+
+Reglas:
+- score: entero 0-100
+- warnings: riesgos o brechas reales (0-2 items). Array vacío si no hay.
+- tips: sugerencias concretas y accionables específicas a este proyecto (1-3 items).
+- Todo el texto en español.
+- Sé honesto y específico. No des puntajes altos si la descripción no aborda el principio.`;
+
+async function analyzeProject() {
+  const name    = document.getElementById('proj-name').value.trim();
+  const team    = document.getElementById('team').value;
+  const channel = document.getElementById('channel').value;
+  const stage   = document.getElementById('stage').value;
+  const desc    = document.getElementById('description').value.trim();
+
+  if (desc.length < 20) {
+    alert('Por favor describe tu proyecto con un poco más de detalle.');
+    return;
+  }
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analizando...';
+
+  const resultsEl = document.getElementById('results');
+  resultsEl.innerHTML = '<div class="loading-msg"><span class="loading-spinner"></span> Evaluando contra los 8 principios de experiencia...</div>';
+
+  const userMsg = `Proyecto: ${name || 'Sin nombre'}
+Equipo: ${team || 'No especificado'}
+Canal: ${channel || 'No especificado'}
+Etapa: ${stage || 'No especificada'}
+Descripción: ${desc}`;
+
+  try {
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Error HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const raw = data.content?.find(b => b.type === 'text')?.text || '';
+    const result = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    renderResults(result, name);
+  } catch (e) {
+    resultsEl.innerHTML = `<div class="error-box"><strong>Error:</strong> ${e.message}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Analizar de nuevo';
+}
+
+function renderResults(data, name) {
+  const overall = Math.round(data.overall);
+  const ringColor = overall >= 70 ? 'var(--success-text)' : overall >= 40 ? 'var(--warning-text)' : 'var(--danger-text)';
+
+  const pMap = {};
+  PRINCIPLES.forEach(p => pMap[p.id] = p);
+
+  const sorted = [...data.principles].sort((a, b) => a.score - b.score);
+
+  let html = `
+    <div class="results-header">
+      <div class="score-ring" style="border-color:${ringColor};color:${ringColor};">${overall}</div>
+      <div>
+        <div style="font-size:16px;font-weight:500;">${name || 'Proyecto'}</div>
+        <div style="font-size:13px;color:var(--text2);">Puntaje general de cumplimiento</div>
+      </div>
+    </div>
+    <div class="summary-box">${data.summary}</div>
+  `;
+
+  sorted.forEach(p => {
+    const meta = pMap[p.id] || { name: `Principio ${p.id}`, icon: 'fa-solid fa-check' };
+    const score = Math.round(p.score);
+    const badgeCls = score >= 70 ? 'badge-ok' : score >= 40 ? 'badge-warning' : 'badge-risk';
+
+    const warns = (p.warnings || []).map(w =>
+      `<span class="tag tag-warn"><i class="fa-solid fa-triangle-exclamation" style="font-size:10px"></i>${w}</span>`
+    ).join('');
+
+    const tips = (p.tips || []).map(t =>
+      `<span class="tag tag-tip"><i class="fa-solid fa-lightbulb" style="font-size:10px"></i>${t}</span>`
+    ).join('');
+
+    html += `
+      <div class="p-card">
+        <div class="p-header">
+          <i class="${meta.icon} p-icon"></i>
+          <span class="p-title">${p.id}. ${meta.name}</span>
+          <span class="badge ${badgeCls}">${score}/100</span>
+        </div>
+        <p class="p-finding">${p.finding}</p>
+        ${warns ? `<div class="tag-row">${warns}</div>` : ''}
+        ${tips ? `<hr class="divider"><div class="tag-row">${tips}</div>` : ''}
+      </div>
+    `;
+  });
+
+  document.getElementById('results').innerHTML = html;
+}
+</script>
+</body>
+</html>
